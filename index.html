@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spell Check - MCQ Spelling Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .game-container {
+            background: white;
+            border-radius: 30px;
+            padding: 30px;
+            max-width: 900px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 2.8em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #999;
+            margin-bottom: 25px;
+            font-size: 1.3em;
+        }
+
+        .score-board {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .stat-box {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            padding: 15px 25px;
+            border-radius: 15px;
+            color: white;
+            font-size: 1.2em;
+            font-weight: bold;
+            text-align: center;
+            min-width: 150px;
+        }
+
+        .stat-label {
+            font-size: 0.8em;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+
+        .progress-bar {
+            background: #e0e0e0;
+            height: 25px;
+            border-radius: 12px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #56ab2f 0%, #a8e063 100%);
+            height: 100%;
+            transition: width 0.5s ease;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .word-display {
+            text-align: center;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            padding: 40px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+        }
+
+        .word-emoji {
+            font-size: 8em;
+            margin-bottom: 20px;
+            animation: bounce 2s infinite;
+        }
+
+        .word-audio {
+            background: white;
+            color: #667eea;
+            border: none;
+            padding: 18px 35px;
+            border-radius: 20px;
+            font-size: 1.4em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin: 10px;
+        }
+
+        .word-audio:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        }
+
+        .hint-text {
+            color: white;
+            font-size: 1.4em;
+            margin-top: 15px;
+            font-style: italic;
+        }
+
+        .question-text {
+            text-align: center;
+            font-size: 1.8em;
+            color: #667eea;
+            font-weight: bold;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f0f0f0;
+            border-radius: 15px;
+        }
+
+        .options-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .option-btn {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            border: 4px solid transparent;
+            padding: 30px;
+            border-radius: 20px;
+            font-size: 1.8em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #333;
+            text-transform: lowercase;
+            letter-spacing: 2px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 25px rgba(0,0,0,0.2);
+            border-color: #667eea;
+        }
+
+        .option-btn.correct {
+            background: linear-gradient(135deg, #56ab2f 0%, #a8e063 100%);
+            color: white;
+            border-color: #56ab2f;
+            animation: celebrate 0.6s ease;
+        }
+
+        .option-btn.correct::after {
+            content: '✓';
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.5em;
+        }
+
+        .option-btn.wrong {
+            background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+            color: white;
+            border-color: #eb3349;
+            animation: shake 0.5s ease;
+        }
+
+        .option-btn.wrong::after {
+            content: '✗';
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.5em;
+        }
+
+        .option-btn:disabled {
+            cursor: not-allowed;
+        }
+
+        .feedback {
+            text-align: center;
+            font-size: 2em;
+            font-weight: bold;
+            margin: 25px 0;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .feedback.correct {
+            color: #4caf50;
+            animation: bounce 0.6s ease;
+        }
+
+        .feedback.wrong {
+            color: #f44336;
+        }
+
+        .next-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 18px 50px;
+            border-radius: 25px;
+            font-size: 1.4em;
+            font-weight: bold;
+            cursor: pointer;
+            display: block;
+            margin: 20px auto;
+            transition: all 0.3s ease;
+        }
+
+        .next-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .stars {
+            text-align: center;
+            font-size: 4em;
+            margin: 20px 0;
+        }
+
+        .final-stats {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            padding: 30px;
+            border-radius: 20px;
+            color: white;
+            margin: 25px 0;
+            text-align: center;
+        }
+
+        .final-stats h3 {
+            font-size: 2em;
+            margin-bottom: 20px;
+        }
+
+        .final-stats p {
+            font-size: 1.5em;
+            margin: 12px 0;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        @keyframes celebrate {
+            0%, 100% { transform: scale(1); }
+            25% { transform: scale(1.05) rotate(-2deg); }
+            75% { transform: scale(1.05) rotate(2deg); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-15px); }
+            75% { transform: translateX(15px); }
+        }
+
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            position: absolute;
+            animation: confetti-fall 3s linear;
+        }
+
+        @keyframes confetti-fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .difficulty-selector {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .difficulty-btn {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            border: 3px solid transparent;
+            padding: 12px 25px;
+            border-radius: 15px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #333;
+        }
+
+        .difficulty-btn:hover {
+            transform: translateY(-3px);
+        }
+
+        .difficulty-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: white;
+        }
+
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 2em;
+            }
+            
+            .word-emoji {
+                font-size: 5em;
+            }
+            
+            .option-btn {
+                font-size: 1.4em;
+                padding: 20px;
+            }
+            
+            .options-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>✏️ Spell Check ✏️</h1>
+        <p class="subtitle">Choose the Correct Spelling!</p>
+
+        <div class="score-board">
+            <div class="stat-box">
+                <div class="stat-label">Score</div>
+                <div id="score">0</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Correct</div>
+                <div id="correct">0</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Question</div>
+                <div><span id="questionNum">1</span>/10</div>
+            </div>
+        </div>
+
+        <div class="difficulty-selector">
+            <button class="difficulty-btn active" onclick="setDifficulty('easy')">🌟 Easy</button>
+            <button class="difficulty-btn" onclick="setDifficulty('medium')">⭐ Medium</button>
+            <button class="difficulty-btn" onclick="setDifficulty('hard')">💫 Hard</button>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressBar">
+                <span id="progressText">0%</span>
+            </div>
+        </div>
+
+        <div id="gameArea">
+            <div class="word-display">
+                <div class="word-emoji" id="wordEmoji">🌟</div>
+                <button class="word-audio" id="audioBtn">
+                    🔊 Hear the Word
+                </button>
+                <div class="hint-text" id="hintText"></div>
+            </div>
+
+            <div class="question-text" id="questionText">
+                Which is the correct spelling?
+            </div>
+
+            <div class="feedback" id="feedback"></div>
+
+            <div class="options-container" id="optionsContainer"></div>
+
+            <button class="next-btn" id="nextBtn" style="display: none;">
+                Next Word ➡️
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const wordSets = {
+            easy: [
+                { word: 'cat', emoji: '🐱', hint: 'A furry pet that meows' },
+                { word: 'dog', emoji: '🐕', hint: 'A pet that barks' },
+                { word: 'sun', emoji: '☀️', hint: 'Bright light in the sky' },
+                { word: 'tree', emoji: '🌳', hint: 'Tall and green with leaves' },
+                { word: 'book', emoji: '📚', hint: 'You read this' },
+                { word: 'fish', emoji: '🐟', hint: 'Swims in water' },
+                { word: 'bird', emoji: '🐦', hint: 'Has wings and flies' },
+                { word: 'star', emoji: '⭐', hint: 'Shines at night' },
+                { word: 'ball', emoji: '⚽', hint: 'Round toy to play with' },
+                { word: 'cake', emoji: '🎂', hint: 'Sweet birthday treat' },
+                { word: 'moon', emoji: '🌙', hint: 'Glows at night' },
+                { word: 'rain', emoji: '🌧️', hint: 'Water from clouds' },
+                { word: 'hand', emoji: '✋', hint: 'You have two with fingers' },
+                { word: 'bell', emoji: '🔔', hint: 'Makes ringing sound' },
+                { word: 'milk', emoji: '🥛', hint: 'White drink' }
+            ],
+            medium: [
+                { word: 'rabbit', emoji: '🐰', hint: 'Hops and has long ears' },
+                { word: 'turtle', emoji: '🐢', hint: 'Slow with a shell' },
+                { word: 'flower', emoji: '🌸', hint: 'Pretty and smells nice' },
+                { word: 'butter', emoji: '🧈', hint: 'Yellow spread for bread' },
+                { word: 'pencil', emoji: '✏️', hint: 'You write with this' },
+                { word: 'window', emoji: '🪟', hint: 'You look through this' },
+                { word: 'bridge', emoji: '🌉', hint: 'Cross over water on this' },
+                { word: 'basket', emoji: '🧺', hint: 'Carry things in this' },
+                { word: 'garden', emoji: '🏡', hint: 'Where flowers grow' },
+                { word: 'balloon', emoji: '🎈', hint: 'Floats in the air' },
+                { word: 'cookie', emoji: '🍪', hint: 'Sweet round snack' },
+                { word: 'puzzle', emoji: '🧩', hint: 'Put pieces together' },
+                { word: 'monkey', emoji: '🐵', hint: 'Swings in trees' },
+                { word: 'dragon', emoji: '🐉', hint: 'Mythical fire creature' },
+                { word: 'rocket', emoji: '🚀', hint: 'Flies to space' }
+            ],
+            hard: [
+                { word: 'elephant', emoji: '🐘', hint: 'Big animal with trunk' },
+                { word: 'butterfly', emoji: '🦋', hint: 'Colorful flying insect' },
+                { word: 'dinosaur', emoji: '🦕', hint: 'Ancient big reptile' },
+                { word: 'rainbow', emoji: '🌈', hint: 'Colorful arc in sky' },
+                { word: 'umbrella', emoji: '☂️', hint: 'Keeps you dry in rain' },
+                { word: 'strawberry', emoji: '🍓', hint: 'Red sweet fruit' },
+                { word: 'treasure', emoji: '💎', hint: 'Valuable precious things' },
+                { word: 'penguin', emoji: '🐧', hint: 'Black and white bird' },
+                { word: 'giraffe', emoji: '🦒', hint: 'Tall with long neck' },
+                { word: 'chocolate', emoji: '🍫', hint: 'Sweet brown treat' },
+                { word: 'mountain', emoji: '⛰️', hint: 'Very tall land' },
+                { word: 'octopus', emoji: '🐙', hint: 'Eight armed sea creature' },
+                { word: 'birthday', emoji: '🎂', hint: 'Special day each year' },
+                { word: 'sandwich', emoji: '🥪', hint: 'Food between bread' },
+                { word: 'princess', emoji: '👸', hint: 'Royal girl' }
+            ]
+        };
+
+        let currentDifficulty = 'easy';
+        let currentWord = null;
+        let score = 0;
+        let correctAnswers = 0;
+        let questionNumber = 1;
+        let usedWords = [];
+        let answered = false;
+
+        function setDifficulty(level) {
+            currentDifficulty = level;
+            document.querySelectorAll('.difficulty-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            resetGame();
+        }
+
+        function resetGame() {
+            score = 0;
+            correctAnswers = 0;
+            questionNumber = 1;
+            usedWords = [];
+            updateStats();
+            loadQuestion();
+        }
+
+        function getRandomWord() {
+            const availableWords = wordSets[currentDifficulty].filter(
+                w => !usedWords.includes(w.word)
+            );
+            
+            if (availableWords.length === 0) {
+                return null;
+            }
+            
+            const word = availableWords[Math.floor(Math.random() * availableWords.length)];
+            usedWords.push(word.word);
+            return word;
+        }
+
+        function generateWrongSpellings(correctWord) {
+            const wrong = [];
+            const word = correctWord.toLowerCase();
+            
+            // Strategy 1: Swap adjacent letters
+            if (word.length > 2) {
+                const pos = Math.floor(Math.random() * (word.length - 1));
+                const swapped = word.substring(0, pos) + 
+                               word[pos + 1] + 
+                               word[pos] + 
+                               word.substring(pos + 2);
+                wrong.push(swapped);
+            }
+            
+            // Strategy 2: Replace vowels
+            const vowels = ['a', 'e', 'i', 'o', 'u'];
+            let replaced = word;
+            for (let i = 0; i < word.length; i++) {
+                if (vowels.includes(word[i])) {
+                    const otherVowels = vowels.filter(v => v !== word[i]);
+                    const newVowel = otherVowels[Math.floor(Math.random() * otherVowels.length)];
+                    replaced = word.substring(0, i) + newVowel + word.substring(i + 1);
+                    break;
+                }
+            }
+            if (replaced !== word) wrong.push(replaced);
+            
+            // Strategy 3: Double a letter or remove a double
+            let doubled = word;
+            for (let i = 0; i < word.length; i++) {
+                if (word[i] === word[i + 1]) {
+                    doubled = word.substring(0, i) + word.substring(i + 1);
+                    break;
+                } else if (Math.random() > 0.5 && i < word.length - 1) {
+                    doubled = word.substring(0, i + 1) + word[i] + word.substring(i + 1);
+                    break;
+                }
+            }
+            if (doubled !== word && wrong.length < 3) wrong.push(doubled);
+            
+            // Strategy 4: Add or remove a letter
+            if (wrong.length < 3) {
+                const pos = Math.floor(Math.random() * word.length);
+                const missing = word.substring(0, pos) + word.substring(pos + 1);
+                wrong.push(missing);
+            }
+            
+            // Ensure we have 3 unique wrong answers
+            const uniqueWrong = [...new Set(wrong)].filter(w => w !== word).slice(0, 3);
+            
+            // If we don't have 3, add more creative wrong spellings
+            while (uniqueWrong.length < 3) {
+                const randomPos = Math.floor(Math.random() * word.length);
+                const letters = 'abcdefghijklmnopqrstuvwxyz';
+                const randomLetter = letters[Math.floor(Math.random() * letters.length)];
+                const variant = word.substring(0, randomPos) + 
+                               randomLetter + 
+                               word.substring(randomPos + 1);
+                if (!uniqueWrong.includes(variant) && variant !== word) {
+                    uniqueWrong.push(variant);
+                }
+            }
+            
+            return uniqueWrong;
+        }
+
+        function shuffleArray(array) {
+            const newArray = [...array];
+            for (let i = newArray.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+            }
+            return newArray;
+        }
+
+        function loadQuestion() {
+            answered = false;
+            currentWord = getRandomWord();
+            
+            if (!currentWord) {
+                showFinalScore();
+                return;
+            }
+            
+            document.getElementById('wordEmoji').textContent = currentWord.emoji;
+            document.getElementById('hintText').textContent = `"${currentWord.hint}"`;
+            document.getElementById('feedback').textContent = '';
+            document.getElementById('nextBtn').style.display = 'none';
+            
+            const wrongSpellings = generateWrongSpellings(currentWord.word);
+            const allOptions = shuffleArray([currentWord.word, ...wrongSpellings]);
+            
+            const container = document.getElementById('optionsContainer');
+            container.innerHTML = '';
+            
+            allOptions.forEach(option => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = option;
+                btn.onclick = () => checkAnswer(option, btn);
+                container.appendChild(btn);
+            });
+            
+            updateStats();
+        }
+
+        function checkAnswer(selected, button) {
+            if (answered) return;
+            answered = true;
+            
+            const feedback = document.getElementById('feedback');
+            const allButtons = document.querySelectorAll('.option-btn');
+            
+            if (selected === currentWord.word) {
+                button.classList.add('correct');
+                feedback.innerHTML = '🎉 Perfect! That\'s correct!';
+                feedback.className = 'feedback correct';
+                
+                const points = currentDifficulty === 'easy' ? 10 : 
+                              currentDifficulty === 'medium' ? 15 : 20;
+                score += points;
+                correctAnswers++;
+                
+                createConfetti();
+            } else {
+                button.classList.add('wrong');
+                feedback.innerHTML = `❌ Oops! The correct spelling is: <strong>${currentWord.word}</strong>`;
+                feedback.className = 'feedback wrong';
+                
+                allButtons.forEach(btn => {
+                    if (btn.textContent === currentWord.word) {
+                        btn.classList.add('correct');
+                    }
+                });
+            }
+            
+            allButtons.forEach(btn => btn.disabled = true);
+            document.getElementById('nextBtn').style.display = 'block';
+            updateStats();
+        }
+
+        function speakWord() {
+            const utterance = new SpeechSynthesisUtterance(currentWord.word);
+            utterance.rate = 0.7;
+            utterance.pitch = 1.2;
+            utterance.volume = 1;
+            speechSynthesis.speak(utterance);
+        }
+
+        function nextQuestion() {
+            questionNumber++;
+            if (questionNumber > 10) {
+                showFinalScore();
+            } else {
+                loadQuestion();
+            }
+        }
+
+        function updateStats() {
+            document.getElementById('score').textContent = score;
+            document.getElementById('correct').textContent = correctAnswers;
+            document.getElementById('questionNum').textContent = questionNumber;
+            
+            const progress = ((questionNumber - 1) / 10) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+            document.getElementById('progressText').textContent = Math.round(progress) + '%';
+        }
+
+        function createConfetti() {
+            for (let i = 0; i < 30; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * window.innerWidth + 'px';
+                    confetti.style.top = '-10px';
+                    const colors = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff', '#00ffff'];
+                    confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    document.body.appendChild(confetti);
+                    
+                    setTimeout(() => confetti.remove(), 3000);
+                }, i * 20);
+            }
+        }
+
+        function showFinalScore() {
+            const gameArea = document.getElementById('gameArea');
+            const percentage = (correctAnswers / 10) * 100;
+            
+            let stars = '';
+            let message = '';
+            let emoji = '';
+            
+            if (percentage === 100) {
+                stars = '⭐⭐⭐⭐⭐';
+                message = 'Perfect Score! You\'re a Spelling Champion! 🏆';
+                emoji = '🎊';
+            } else if (percentage >= 80) {
+                stars = '⭐⭐⭐⭐';
+                message = 'Excellent Work! Almost Perfect! 🌟';
+                emoji = '🎉';
+            } else if (percentage >= 60) {
+                stars = '⭐⭐⭐';
+                message = 'Great Job! Keep Practicing! 📚';
+                emoji = '👍';
+            } else if (percentage >= 40) {
+                stars = '⭐⭐';
+                message = 'Good Effort! You\'re Learning! 💪';
+                emoji = '😊';
+            } else {
+                stars = '⭐';
+                message = 'Keep Trying! Practice Makes Perfect! 🎯';
+                emoji = '💫';
+            }
+            
+            gameArea.innerHTML = `
+                <div style="text-align: center; font-size: 6em; margin: 20px 0;">
+                    ${emoji}
+                </div>
+                <h2 style="text-align: center; color: #667eea; font-size: 2.5em; margin-bottom: 20px;">
+                    Game Complete!
+                </h2>
+                <div class="stars">${stars}</div>
+                <div class="final-stats">
+                    <h3>Your Results</h3>
+                    <p>📊 Correct Answers: ${correctAnswers}/10</p>
+                    <p>⭐ Total Score: ${score}</p>
+                    <p>📈 Accuracy: ${percentage}%</p>
+                    <p>📖 Level: ${currentDifficulty.toUpperCase()}</p>
+                </div>
+                <div style="text-align: center; font-size: 1.6em; margin: 30px 0; color: #667eea; font-weight: bold;">
+                    ${message}
+                </div>
+                <button class="next-btn" onclick="location.reload()" style="font-size: 1.5em; padding: 20px 50px;">
+                    Play Again 🔄
+                </button>
+            `;
+            
+            if (percentage >= 80) {
+                createConfetti();
+            }
+        }
+
+        document.getElementById('audioBtn').onclick = speakWord;
+        document.getElementById('nextBtn').onclick = nextQuestion;
+
+        // Start the game
+        loadQuestion();
+    </script>
+</body>
+</html>
